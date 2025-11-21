@@ -11,7 +11,7 @@ from mcp.client.stdio import stdio_client
 import httpx
 from dotenv import load_dotenv
 
-load_dotenv()  # load environment variables from .env
+load_dotenv(override=True)  # load environment variables from .env, overriding existing ones
 
 # Configure logging
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
@@ -25,6 +25,7 @@ logger = logging.getLogger("mcp_client")
 # Ollama configuration
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gpt-oss:20b")
+SYSTEM_PROMPT = os.getenv("SYSTEM_PROMPT", "You are a helpful assistant.")
 
 class MCPClient:
     def __init__(self):
@@ -128,6 +129,9 @@ class MCPClient:
         })
 
         messages = self.conversation_history.copy()
+        
+        if SYSTEM_PROMPT:
+            messages.insert(0, {"role": "system", "content": SYSTEM_PROMPT})
 
         try:
             response = await self.session.list_tools()
